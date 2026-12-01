@@ -19,6 +19,7 @@
 #include <linux/hashtable.h>
 #include <linux/init.h>
 #include <linux/kernel.h>
+#include <linux/kthread.h>
 #include <linux/list.h>
 #include <linux/mm.h>
 #include <linux/proc_fs.h>
@@ -374,6 +375,14 @@ module_param_array(uid_perf_event_pin, int, NULL, 0664);
 static DEFINE_SPINLOCK(uid_perf_lock);
 static struct task_struct *uid_perf_add_thread;
 static struct task_struct *uid_perf_remove_thread;
+
+/* 线程可能创建失败（NULL），唤醒前统一判空 */
+static inline void uid_perf_kick(struct task_struct *kthread)
+{
+	if (kthread)
+		wake_up_process(kthread);
+}
+
 static struct list_head uid_perf_add_list = LIST_HEAD_INIT(uid_perf_add_list);
 static struct list_head uid_perf_remove_list = LIST_HEAD_INIT(uid_perf_remove_list);
 
@@ -409,7 +418,7 @@ void uid_perf_work_add(struct task_struct *task, bool force)
 	list_add_tail(&work->node, &uid_perf_add_list);
 	spin_unlock_irqrestore(&uid_perf_lock, flag);
 
-	wake_up_process(uid_perf_add_thread);
+	uid_perf_kick(uid_perf_add_thread);
 }
 
 static void uid_perf_work_remove(struct task_struct *task)
@@ -430,7 +439,7 @@ static void uid_perf_work_remove(struct task_struct *task)
 	list_add_tail(&work->node, &uid_perf_remove_list);
 	spin_unlock_irqrestore(&uid_perf_lock, flag);
 
-	wake_up_process(uid_perf_remove_thread);
+	uid_perf_kick(uid_perf_remove_thread);
 }
 
 static inline void reset_group_data(struct task_struct *task)
@@ -782,9 +791,9 @@ static int uid_perf_enable_store(const char *buf, const struct kernel_param *kp)
 		uid_perf_enable = val;
 
 	if (val)
-		wake_up_process(uid_perf_add_thread);
+		uid_perf_kick(uid_perf_add_thread);
 	else
-		wake_up_process(uid_perf_remove_thread);
+		uid_perf_kick(uid_perf_remove_thread);
 
 	return 0;
 }
@@ -1221,8 +1230,28 @@ static int __init proc_uid_sys_stats_init(void)
 #ifdef CONFIG_OPLUS_FEATURE_UID_PERF
 	proc_create_data("show_uid_perf", 0444, cpu_parent,
 		&uid_perf_fops, NULL);
-	uid_perf_add_thread = kthread_create(__uid_perf_add_work, NULL, "uid_add_thread");
-	uid_perf_remove_thread = kthread_create(__uid_perf_remove_work, NULL, "uid_remove_thread");
+	/*
+	 * kthread_create() 只创建不启动，线程会停在 kthread() 的
+	 * schedule_preempt_disabled() 里等第一次 wake_up_process()。
+	 * 而 uid_perf_work_add() 在 uid_perf_enable 为 false 时直接返回，
+	 * 开机后没人唤醒这两个线程 —— 表现为 task uid_add_thread:19 /
+	 * uid_remove_thre:20 长期 D 状态，khungtaskd 每 60s 报一次
+	 * "blocked for more than 60 seconds"。
+	 * 改用 kthread_run()（= kthread_create + wake_up_process），线程创建后
+	 * 立即进入工作循环，空转时以 TASK_INTERRUPTIBLE 睡眠。
+	 */
+	uid_perf_add_thread = kthread_run(__uid_perf_add_work, NULL, "uid_add_thread");
+	if (IS_ERR(uid_perf_add_thread)) {
+		pr_err("%s: failed to create uid_add_thread: %ld\n",
+			__func__, PTR_ERR(uid_perf_add_thread));
+		uid_perf_add_thread = NULL;
+	}
+	uid_perf_remove_thread = kthread_run(__uid_perf_remove_work, NULL, "uid_remove_thread");
+	if (IS_ERR(uid_perf_remove_thread)) {
+		pr_err("%s: failed to create uid_remove_thread: %ld\n",
+			__func__, PTR_ERR(uid_perf_remove_thread));
+		uid_perf_remove_thread = NULL;
+	}
 #endif
 
 	io_parent = proc_mkdir("uid_io", NULL);
