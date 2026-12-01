@@ -627,7 +627,15 @@ emit_cond_jmp:
 		const u8 r0 = bpf2a64[BPF_REG_0];
 		const u64 func = (u64)__bpf_call_base + imm;
 
-		if (ctx->prog->is_func)
+		/* 子程序调用（BPF_PSEUDO_CALL）的 imm 要等 jit_subprogs() 的
+		 * 第二趟才被改写成真实地址：第一趟还是相对指令偏移，第二趟才是
+		 * func[n]->bpf_func - __bpf_call_base。两趟地址不同，若用变长的
+		 * emit_a64_mov_i64()，发射出的指令条数会随地址变化，第一趟据此
+		 * 算好的所有分支偏移在第二趟就全部失效，运行时会跳到指令中间
+		 * 执行垃圾数据（表现为整机静默硬挂死、pstore 无 panic）。
+		 * 因此对子程序调用必须用固定 4 条指令的 emit_addr_mov_i64()。
+		 * helper 调用地址固定，仍走变长优化路径。 */
+		if (insn->src_reg == BPF_PSEUDO_CALL || ctx->prog->is_func)
 			emit_addr_mov_i64(tmp, func, ctx);
 		else
 			emit_a64_mov_i64(tmp, func, ctx);
