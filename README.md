@@ -75,6 +75,7 @@ fastboot reboot
 
 ## 致谢
 
+- [myzanori/Mystic-Kernel](https://github.com/myzanori/Mystic-Kernel) — 基础内核
 - [Baka-SU/BakaSU](https://github.com/Baka-SU/BakaSU) — 内核侧 root
 - [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) — SUSFS
 - osm0sis — AnyKernel3
