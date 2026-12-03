@@ -56,6 +56,20 @@ def main():
     rdtbo = d[rd_off:rd_off + rdtbo_size]
     dtb = open(new_dtb, "rb").read() if new_dtb else d[dtb_off:dtb_off + dtb_size]
 
+    # Preserve the AVB footer/vbmeta block: OnePlus bootloaders expect a
+    # well-formed AVB structure at the end of the boot partition. The stock
+    # vbmeta is kept byte-for-byte (verification is disabled on unlocked
+    # devices); only the footer offsets are moved to follow the new content.
+    has_avb = d[-64:-60] == b"AVBf"
+    vbmeta = b""
+    part_size = 0
+    if has_avb:
+        part_size = len(d)
+        ftr = d[-64:]
+        v_off, = struct.unpack_from(">Q", ftr, 20)
+        v_size, = struct.unpack_from(">Q", ftr, 28)
+        vbmeta = d[v_off:v_off + v_size]
+
     kernel = open(new_img, "rb").read()
 
     hdr = bytearray(ps)
@@ -75,12 +89,26 @@ def main():
     struct.pack_into("<Q", hdr, 1652, dtb_addr)
 
     out = (bytes(hdr) + pad(kernel) + pad(ramdisk) + pad(second) + pad(rdtbo) + pad(dtb))
+    if has_avb:
+        content_size = len(out)
+        out += vbmeta
+        if content_size + len(vbmeta) + 64 > part_size:
+            sys.exit("new image too large for the original boot partition")
+        out = out.ljust(part_size, b"\0")
+        footer = bytearray(64)
+        footer[0:4] = b"AVBf"
+        struct.pack_into(">II", footer, 4, 1, 0)
+        struct.pack_into(">Q", footer, 12, content_size)   # original_image_size
+        struct.pack_into(">Q", footer, 20, content_size)   # vbmeta_offset
+        struct.pack_into(">Q", footer, 28, len(vbmeta))    # vbmeta_size
+        out = out[:-64] + bytes(footer)
+
     with open(out_path, "wb") as f:
         f.write(out)
 
     print(f"wrote {out_path}: {len(out)} bytes "
           f"(kernel {len(kernel)}, ramdisk {len(ramdisk)}, second {len(second)}, "
-          f"recovery_dtbo {len(rdtbo)}, dtb {len(dtb)})")
+          f"recovery_dtbo {len(rdtbo)}, dtb {len(dtb)}, avb {has_avb})")
 
 
 if __name__ == "__main__":
