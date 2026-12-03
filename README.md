@@ -1,11 +1,11 @@
-# scllqk-kebab — Linux 4.19.325 Kernel for SM8250 (OnePlus 8T / 9R)
+# scllqk-kebab — Linux 4.19.325 Kernel for OnePlus 8T (SM8250)
 
-面向 OnePlus 8T / 9R 的 4.19.325 内核，基于 [Mystic Kernel](https://github.com/myzanori/Mystic-Kernel)，集成 BakaSU 与 SUSFS，并包含相机、调度和存储方面的设备修复。
+面向 OnePlus 8T（`kebab`）的 4.19.325 内核，集成 BakaSU 与 SUSFS，并包含相机、调度和存储方面的设备修复。
 
 | 项 | 值 |
 | --- | --- |
 | `uname -r` | `4.19.325-perf-kebab-scllqk+` |
-| 设备 | OnePlus 8T (`kebab` / KB2001)、9R (`lemonades` / LE2101)、8 / 8 Pro (`instantnoodle` / `instantnoodlep`) |
+| 设备 | OnePlus 8T (`kebab` / KB2001) |
 | Root | BakaSU main `7752a11d`，内核版本码 **35299**（uapi 6） |
 | 隐藏 | SUSFS **v2.4.0**（4.19 适配：readdir / statfs / exec / avc） |
 | 基础 | Linux 4.19.325（CAF sm8250 / Kona，GPL-2.0） |
@@ -75,7 +75,6 @@ fastboot reboot
 
 ## 致谢
 
-- [myzanori/Mystic-Kernel](https://github.com/myzanori/Mystic-Kernel) — 基础内核与设备支持
 - [Baka-SU/BakaSU](https://github.com/Baka-SU/BakaSU) — 内核侧 root
 - [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) — SUSFS
 - osm0sis — AnyKernel3
