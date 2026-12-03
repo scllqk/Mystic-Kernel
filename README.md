@@ -1,10 +1,12 @@
-# Mystic Universal Kernel for SM8250 (OnePlus 9R & 8T)
+# scllqk-kebab — Linux 4.19.325 Kernel for SM8250 (OnePlus 8T / 9R)
 
-**Author:** myzanori  
+**Maintainer:** scllqk  
 **Kernel Base:** Linux 4.19.325 (CAF sm8250 / Kona)  
-**Supported Devices:** OnePlus 9R (`lemonades` / `LE2101`), OnePlus 8T (`kebab` / `KB2001`), OnePlus 8 / 8 Pro (`instantnoodle` / `instantnoodlep`)  
-**Tested ROMs:** OxygenOS 14 (`LE2101_14.0.0.2401(EX01)`), ColorOS 14/15/16 ports, AOSP/Custom ROMs  
-**Root & Stealth:** ReSukiSU + SUSFS v2.3.0 (all 9 features enabled)
+**Supported Devices:** OnePlus 8T (`kebab` / `KB2001`), OnePlus 9R (`lemonades` / `LE2101`), OnePlus 8 / 8 Pro (`instantnoodle` / `instantnoodlep`)  
+**Root & Stealth:** BakaSU (KSU version 35299) + SUSFS v2.4.0 + NoMount v2.2.0  
+**Based on:** [Mystic Kernel](https://github.com/myzanori/Mystic-Kernel) by myzanori (GPL-2.0)
+
+`uname -r` → `4.19.325-perf-kebab-scllqk`
 
 ---
 
@@ -36,48 +38,51 @@
 
 ## Release Artifacts
 
-All release files are located in `Mystic_Releases/`:
+All release files are built into `release_out/`:
 
-| Artifact | Size | Description |
-| :--- | :--- | :--- |
-| **`Mystic_Kona_myzanori_universal_v1.0.02_ReSukiSU_SUSFS_AnyKernel3.zip`** | 29 MB | **Recommended**. Flashable via TWRP, OrangeFox, KernelSU App, or Magisk. Automatically writes boot partition and installs WLAN + tuning module to `/data/adb/modules/mystic_wlan/`. |
-| **`Mystic_WLAN_Tuning_KSU_Module_v1.0.02.zip`** | 3.1 MB | Standalone KernelSU module for the WLAN driver and runtime schedutil/storage optimizations. |
-| **`Mystic_9R_myzanori_universal_v1.0.02.img`** | 61 MB | Raw boot image with stock AVB metadata for fastboot flashing on OnePlus 9R (`lemonades`). |
-| **`Mystic_9R_myzanori_universal_v1.0.02.Image`** | 50 MB | Raw uncompressed Linux 4.19.325 kernel binary. |
+| Artifact | Description |
+| :--- | :--- |
+| **`scllqk-kebab_OOS_v1.0.65.7.zip`** | **Recommended for OxygenOS 11–14.** Flashable via KernelSU/BakaSU manager, TWRP or OrangeFox. Writes the boot partition and installs the WLAN + tuning module to `/data/adb/modules/mystic_wlan/`. |
+| `scllqk-kebab_COS_v1.0.65.7.zip` | ColorOS 15–17 variant. |
+| `scllqk-kebab_AOSP_v1.0.65.7.zip` | AOSP / custom ROM variant. |
 
 ---
 
 ## Installation Instructions
 
 ### Option 1: AnyKernel3 (Recommended)
-1. Download `Mystic_Kona_myzanori_universal_v1.0.02_ReSukiSU_SUSFS_AnyKernel3.zip`.
+1. Download `scllqk-kebab_OOS_v1.0.65.7.zip`.
 2. Flash via:
-   - **KernelSU App**: Modules tab -> Install from storage -> Select zip.
+   - **BakaSU / KernelSU App**: Modules tab -> Install from storage -> Select zip.
    - **TWRP / OrangeFox**: Install -> Select zip -> Swipe to confirm.
 3. Reboot system. WiFi and runtime tuning will initialize automatically on first boot.
 
-### Option 2: Fastboot (OnePlus 9R)
+### Option 2: Fastboot
 ```bash
-# Reboot to bootloader
 adb reboot bootloader
-
-# Flash to active boot slot
-fastboot flash boot Mystic_9R_myzanori_universal_v1.0.02.img
+fastboot flash boot <repacked-boot.img>
 fastboot reboot
-
-# If on a clean flash without KernelSU modules, flash the standalone module:
-# adb push Mystic_WLAN_Tuning_KSU_Module_v1.0.02.zip /sdcard/
-# Install via KernelSU manager app.
 ```
+
+Use `build_tools/repack-boot.py <stock_boot.img> <Image> <out.img>` to build a boot image that keeps the stock DTB/ramdisk.
 
 ---
 
-## Verification & Subsystem Status (Measured on OOS14)
+## Verification & Subsystem Status
 
-- **Kernel Version**: `4.19.325-perf-Mystic-9R-myzanori-universal-v1.0.02+`
+- **Kernel Version**: `4.19.325-perf-kebab-scllqk`
+- **BakaSU**: kernel version code `35299` (matches BakaSU main `7752a11d`)
+- **SUSFS**: `v2.4.0`
 - **Camera Subsystem**: 8 camera devices detected in `dumpsys media.camera`. Physical sensors (`IMX586`, `IMX481`, `IMX471`, `GC5035`) probe and stream without frame drops.
 - **Torch / Flashlight**: All 3 LED channels (`led:torch_0`, `led:torch_1`, `led:torch_2`) fully operational.
 - **WiFi**: `wlan0` active, 5GHz connection stable, 0% packet loss.
-- **Telephony & Mobile Data**: Vi India 4G LTE VoLTE/VoWiFi verified (`mVoiceRegState=0`, `mDataRegState=0`).
-- **Audio**: `konamtpsndcard` active in `/proc/asound/cards`, vendor audio HAL operational.
-- **Root & Stealth**: ReSukiSU root active (`uid=0`), SUSFS v2.3.0 with all 9 features confirmed active.
+- **Root & Stealth**: BakaSU root active (`uid=0`), SUSFS v2.4.0 features active.
+
+---
+
+## Credits
+
+- [myzanori/Mystic-Kernel](https://github.com/myzanori/Mystic-Kernel) — base kernel and device support
+- [Baka-SU/BakaSU](https://github.com/Baka-SU/BakaSU) — kernel-side root
+- [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) — SUSFS
+- osm0sis — AnyKernel3

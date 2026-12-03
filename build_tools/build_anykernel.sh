@@ -208,7 +208,7 @@ build_target_pkg() {
     local TARGET_DESC="$2"
     local INCLUDE_WLAN="$3"
 
-    local TARGET_LOCALVER="-perf-Mystic-Kona-myzanori-${TARGET_ROM}-v${MYSTIC_VERSION}"
+    local TARGET_LOCALVER="-perf-kebab-scllqk"
     echo ""
     echo "=========================================================="
     echo ">>> Building Target: $TARGET_ROM ($TARGET_DESC)"
@@ -266,7 +266,7 @@ build_target_pkg() {
         -e "s/^TARGET_BUILD=.*/TARGET_BUILD=\"${MYSTIC_BUILD}\";/" \
         -e "s/^TARGET_VARIANT=.*/TARGET_VARIANT=\"${TARGET_DESC} (${TARGET_ROM})\";/" \
         -e "s/^TARGET_ROM=.*/TARGET_ROM=\"${TARGET_ROM}\";/" \
-        -e "s/kernel.string=.*/kernel.string=Mystic Kernel v${MYSTIC_VERSION} (${TARGET_DESC}) for OnePlus Kona by myzanori/g" \
+        -e "s/kernel.string=.*/kernel.string=scllqk-kebab v${MYSTIC_VERSION} (${TARGET_DESC}) for OnePlus Kona by scllqk/g" \
         "$KERNEL_DIR/build_tools/anykernel.sh" > "$AK3_DIR/anykernel.sh"
 
     cp "$KERNEL_DIR/build_tools/mystic-tune.sh" "$AK3_DIR/mystic-tune.sh"
@@ -288,7 +288,7 @@ build_target_pkg() {
         fi
     fi
 
-    local ZIP_NAME="Mystic_${MYSTIC_BUILD}_${TARGET_ROM}.zip"
+    local ZIP_NAME="scllqk-kebab_${TARGET_ROM}_v${MYSTIC_VERSION}.zip"
     local ZIP_PATH="$RELEASE_OUT/$ZIP_NAME"
 
     python3 - <<PY

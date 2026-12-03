@@ -1,6 +1,6 @@
 id=mystic_wlan
-name=Mystic Kernel Universal WLAN & Tuning
+name=scllqk-kebab Universal WLAN & Tuning
 version=v1.0.30
 versionCode=1030
-author=myzanori
-description=High performance WLAN driver (qcacld-3.0) and jitter/thermal schedutil optimizations for Mystic Kernel 4.19.325.
+author=scllqk
+description=High performance WLAN driver (qcacld-3.0) and jitter/thermal schedutil optimizations for scllqk-kebab 4.19.325.

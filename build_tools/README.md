@@ -36,18 +36,15 @@ cp -r oos14-modules/vendor oos14/vendor
 cp -r oos14-modules/kernel/msm-4.19/techpack/* oos14/techpack/
 ```
 
-### 3. ReSukiSU
-```bash
-git clone -b main https://github.com/ReSukiSU/ReSukiSU.git KernelSU
-```
+### 3. BakaSU (vendored)
+BakaSU kernel-side code is vendored at `drivers/kernelsu/`.
 
 ### 4. Build Kernel
 ```bash
-./build_tools/build-oos14-clang10.sh
+./build_tools/build_anykernel.sh oos    # or: cos / aosp / all
 ```
 
-The output `Image` will be located at:
-`out/arch/arm64/boot/Image`
+The output AnyKernel3 zip will be located in `release_out/`.
 
 ### 5. Repack Boot Image
 ```bash

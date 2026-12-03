@@ -1,10 +1,10 @@
 ### AnyKernel3 Ramdisk Mod Script
-## Mystic Kernel (SM8250 / Kona Unified for OnePlus 9R, 8T, 8, 8 Pro)
+## scllqk-kebab (SM8250 / Kona Unified for OnePlus 9R, 8T, 8, 8 Pro)
 
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=Mystic Kernel v1.0.65 for OnePlus 9R / 8T (SM8250) by myzanori
+kernel.string=scllqk-kebab v1.0.65.7 for OnePlus 9R / 8T (SM8250) by scllqk
 do.devicecheck=0
 do.modules=0
 do.systemless=1
@@ -92,7 +92,7 @@ if [ -f "$home/Image" ]; then
 fi;
 
 # Final fallback defaults if neither template substitution nor UTS string matched
-[ "$TARGET_VERSION" = "__MYSTIC_VERSION__" ] && TARGET_VERSION="v1.0.65";
+[ "$TARGET_VERSION" = "__MYSTIC_VERSION__" ] && TARGET_VERSION="v1.0.65.7";
 if [ "$TARGET_BUILD" = "__MYSTIC_BUILD__" ]; then
     TARGET_BUILD=$(echo "$TARGET_VERSION" | sed -E 's/.*\.//' 2>/dev/null);
     [ -z "$TARGET_BUILD" ] && TARGET_BUILD="65";
@@ -102,13 +102,13 @@ fi;
 
 ui_print " ";
 ui_print "==================================================";
-ui_print "                  MYSTIC KERNEL                   ";
+ui_print "                SCLLQK-KEBAB KERNEL                ";
 ui_print "         High Performance SM8250 Unified          ";
 ui_print "==================================================";
-ui_print "  Release   : Mystic Kernel $TARGET_VERSION (Build $TARGET_BUILD)";
+ui_print "  Release   : scllqk-kebab $TARGET_VERSION (Build $TARGET_BUILD)";
 ui_print "  Variant   : $TARGET_VARIANT";
-ui_print "  Developer : myzanori";
-ui_print "  Features  : BakaSU + SUSFS v2.3.0 + NoMount v2.2.0";
+ui_print "  Developer : scllqk";
+ui_print "  Features  : BakaSU 35299 + SUSFS v2.4.0 + NoMount v2.2.0";
 ui_print "==================================================";
 ui_print " ";
 
@@ -174,7 +174,7 @@ fi;
 ui_print "[+] Boot header alignment and Treble check complete.";
 
 # Step 3: Write new kernel Image while keeping stock DTB & ramdisk
-ui_print "[*] Step 3/4: Repacking & flashing Mystic Kernel ($TARGET_ROM)...";
+ui_print "[*] Step 3/4: Repacking & flashing scllqk-kebab ($TARGET_ROM)...";
 write_boot;
 ui_print "[+] Kernel image written to boot partition successfully.";
 
@@ -217,17 +217,17 @@ ui_print "==================================================";
 ui_print "              INSTALLATION COMPLETED              ";
 ui_print "==================================================";
 ui_print "  Status    : Successfully Installed";
-ui_print "  Release   : Mystic Kernel $TARGET_VERSION (Build $TARGET_BUILD)";
+ui_print "  Release   : scllqk-kebab $TARGET_VERSION (Build $TARGET_BUILD)";
 ui_print "  Target    : $TARGET_VARIANT";
 ui_print " ";
 ui_print "  Active Features:";
 ui_print "  [-] BakaSU & KernelSU Integration Ready";
-ui_print "  [-] SUSFS v2.3.0 Kernel Stealth Engine Active";
+ui_print "  [-] SUSFS v2.4.0 Kernel Stealth Engine Active";
 ui_print "  [-] Native Detector / SafetyNet Spoofing Active";
 ui_print "  [-] Dynamic Thermal & Frequency Optimization";
 ui_print "--------------------------------------------------";
 ui_print "  Notice    : Please reboot your device to enjoy!";
-ui_print "  Support   : https://github.com/myzanori";
+ui_print "  Support   : https://github.com/scllqk/Mystic-Kernel";
 ui_print "==================================================";
 ui_print " ";
 ## end boot install

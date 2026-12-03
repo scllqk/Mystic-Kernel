@@ -69,7 +69,7 @@ def get_commit_url():
         except Exception:
             commit_hash = ""
 
-    repo_url = "https://github.com/myzanori/Mystic-Kernel"
+    repo_url = "https://github.com/scllqk/Mystic-Kernel"
     try:
         remote_url = subprocess.check_output(
             ["git", "config", "--get", "remote.origin.url"]
@@ -175,14 +175,14 @@ def main():
     changelog_items = get_changelog_3_lines()
     changelog_formatted = "\n".join(f"• {html.escape(item)}" for item in changelog_items)
 
-    dev_url = os.environ.get("DEV_URL", "https://github.com/myzanori")
+    dev_url = os.environ.get("DEV_URL", "https://github.com/scllqk")
 
     # 3. Format text message without file names
-    message_text = f"""<b>Mystic Kernel {tag}</b>
+    message_text = f"""<b>scllqk-kebab {tag}</b>
 
-<b>Developer:</b> <a href="{dev_url}">myzanori</a>
+<b>Developer:</b> <a href="{dev_url}">scllqk</a>
 <b>Supported Devices:</b> OnePlus 9R / 8T
-<b>Root manager:</b> <a href="https://t.me/mystickernel9r/95">BakaSU</a>
+<b>Root manager:</b> <a href="https://github.com/Baka-SU/BakaSU">BakaSU</a>
 
 <b>Changelog:</b>
 {changelog_formatted}
@@ -190,6 +190,7 @@ def main():
 <a href="{commit_url}">More changelog...</a>
 
 <b>Credits:</b>
+• myzanori (Mystic Kernel upstream)
 • Jack
 • Troops
 • Testers: @Vickymaxwin"""

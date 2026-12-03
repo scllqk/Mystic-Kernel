@@ -1,4 +1,4 @@
-name: Build Mystic Kernel (Parallel Matrix)
+name: Build scllqk-kebab (Parallel Matrix)
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
           . ./mystic_version.sh
           echo "MYSTIC_VERSION=$MYSTIC_VERSION" >> $GITHUB_ENV
           echo "MYSTIC_BUILD=$MYSTIC_BUILD" >> $GITHUB_ENV
-          echo "Building Mystic Kernel version: $MYSTIC_VERSION (Build $MYSTIC_BUILD) for ${{ matrix.target }}"
+          echo "Building scllqk-kebab version: $MYSTIC_VERSION (Build $MYSTIC_BUILD) for ${{ matrix.target }}"
 
       - name: Install Build Dependencies
         run: |
@@ -110,7 +110,7 @@ jobs:
           . ./mystic_version.sh
           echo "MYSTIC_VERSION=$MYSTIC_VERSION" >> $GITHUB_ENV
           echo "MYSTIC_BUILD=$MYSTIC_BUILD" >> $GITHUB_ENV
-          echo "Releasing Mystic Kernel version: $MYSTIC_VERSION (Build $MYSTIC_BUILD)"
+          echo "Releasing scllqk-kebab version: $MYSTIC_VERSION (Build $MYSTIC_BUILD)"
 
       - name: Download Built Kernel Packages
         uses: actions/download-artifact@v4
@@ -152,8 +152,8 @@ jobs:
       - name: Create GitHub Release & Tag
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: mystic-v${{ env.MYSTIC_VERSION }}
-          name: Mystic Kernel v${{ env.MYSTIC_VERSION }}
+          tag_name: scllqk-kebab-v${{ env.MYSTIC_VERSION }}
+          name: scllqk-kebab v${{ env.MYSTIC_VERSION }}
           body: |
             ${{ steps.changelog.outputs.body }}
           files: release_out/*.zip
@@ -172,6 +172,6 @@ jobs:
       - name: Upload Consolidated Release Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Mystic-Kernel-v${{ env.MYSTIC_VERSION }}-All
+          name: scllqk-kebab-v${{ env.MYSTIC_VERSION }}-All
           path: release_out/*.zip
           if-no-files-found: error
