@@ -79,10 +79,12 @@ jobs:
           "$GITHUB_WORKSPACE/clang-10/bin/clang" --version
 
       - name: Fetch Stock Boot Base
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build_tools/stock
-          curl -fL --retry 3 -o build_tools/stock/boot.img \
-            https://github.com/scllqk/Mystic-Kernel/releases/download/kebab-base-boot/stock_boot_kebab.img
+          gh release download kebab-base-boot --repo "${{ github.repository }}" \
+            --pattern stock_boot_kebab.img --output build_tools/stock/boot.img --clobber
           sha256sum build_tools/stock/boot.img
 
       - name: Build Kernel Target (${{ matrix.target }})
