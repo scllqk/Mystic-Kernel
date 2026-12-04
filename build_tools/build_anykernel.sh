@@ -320,9 +320,9 @@ print(f"Successfully generated release zip: {out_zip} ({os.path.getsize(out_zip)
 PY
     gen_sha256 "$ZIP_PATH"
 
-    # Optional fastboot-flashable boot.img (requires a base boot image with stock ramdisk/dtb)
+    # Optional fastboot-flashable boot.img (OOS only: base is the stock OOS ramdisk/dtb)
     local BASE_BOOT="${BASE_BOOT_IMG:-$KERNEL_DIR/build_tools/stock/boot.img}"
-    if [ -f "$BASE_BOOT" ]; then
+    if [ "$TARGET_ROM" = "oos" ] && [ -f "$BASE_BOOT" ]; then
         local BOOT_IMG="$RELEASE_OUT/scllqk-kebab_${TARGET_ROM}_v${MYSTIC_VERSION}_boot.img"
         echo ">>> Repacking fastboot boot image from $BASE_BOOT..."
         python3 "$KERNEL_DIR/build_tools/repack-boot.py" "$BASE_BOOT" "$TARGET_OUT/arch/arm64/boot/Image" "$BOOT_IMG"

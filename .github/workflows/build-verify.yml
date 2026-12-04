@@ -88,6 +88,7 @@ jobs:
           "$GITHUB_WORKSPACE/clang-10/bin/clang" --version
 
       - name: Fetch Stock Boot Base
+        if: inputs.target == 'oos'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
