@@ -87,6 +87,13 @@ jobs:
           export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang-10/lib"
           "$GITHUB_WORKSPACE/clang-10/bin/clang" --version
 
+      - name: Fetch Stock Boot Base
+        run: |
+          mkdir -p build_tools/stock
+          curl -fL --retry 3 -o build_tools/stock/boot.img \
+            https://github.com/scllqk/Mystic-Kernel/releases/download/kebab-base-boot/stock_boot_kebab.img
+          sha256sum build_tools/stock/boot.img
+
       - name: Build Kernel Target (${{ inputs.target }})
         env:
           CLANG_DIR: ${{ github.workspace }}/clang-10
@@ -102,5 +109,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verify-${{ inputs.target }}
-          path: release_out/*.zip
+          path: release_out/*
           if-no-files-found: error

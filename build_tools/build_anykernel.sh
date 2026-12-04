@@ -7,6 +7,16 @@ cd "$KERNEL_DIR"
 
 MODE="${1:-all}"
 
+gen_sha256() {
+    local f="$1"
+    [ -f "$f" ] || return 0
+    if command -v sha256sum >/dev/null 2>&1; then
+        ( cd "$(dirname "$f")" && sha256sum "$(basename "$f")" > "$(basename "$f").sha256" )
+    else
+        ( cd "$(dirname "$f")" && shasum -a 256 "$(basename "$f")" > "$(basename "$f").sha256" )
+    fi
+}
+
 # 1. Source Branding Metadata
 . "$KERNEL_DIR/mystic_version.sh"
 
@@ -308,6 +318,7 @@ with zipfile.ZipFile(out_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
 
 print(f"Successfully generated release zip: {out_zip} ({os.path.getsize(out_zip) / (1024*1024):.2f} MB)")
 PY
+    gen_sha256 "$ZIP_PATH"
 
     # Optional fastboot-flashable boot.img (requires a base boot image with stock ramdisk/dtb)
     local BASE_BOOT="${BASE_BOOT_IMG:-$KERNEL_DIR/build_tools/stock/boot.img}"
@@ -315,6 +326,7 @@ PY
         local BOOT_IMG="$RELEASE_OUT/scllqk-kebab_${TARGET_ROM}_v${MYSTIC_VERSION}_boot.img"
         echo ">>> Repacking fastboot boot image from $BASE_BOOT..."
         python3 "$KERNEL_DIR/build_tools/repack-boot.py" "$BASE_BOOT" "$TARGET_OUT/arch/arm64/boot/Image" "$BOOT_IMG"
+        gen_sha256 "$BOOT_IMG"
         echo ">>> Fastboot boot image: $BOOT_IMG"
     fi
 
