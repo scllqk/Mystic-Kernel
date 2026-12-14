@@ -17,6 +17,7 @@
 #include <linux/swapops.h>
 #include <linux/shmem_fs.h>
 #include <linux/hugetlb.h>
+#include <linux/susfs_def.h>
 
 #include <linux/uaccess.h>
 #include <asm/pgtable.h>
@@ -206,6 +207,18 @@ static long do_mincore(unsigned long addr, unsigned long pages, unsigned char *v
 	if (!vma || addr < vma->vm_start)
 		return -ENOMEM;
 	end = min(vma->vm_end, addr + (pages << PAGE_SHIFT));
+#ifdef CONFIG_KSU_SUSFS_SUS_MAP
+	/*
+	 * A sus_map VMA is deliberately absent from /proc/<pid>/maps.  Report
+	 * its pages as non-resident so mincore() cannot reveal the hidden
+	 * mapping; SUSFS state and all other maps handling are untouched.
+	 */
+	if (vma->vm_file && SUSFS_IS_INODE_SUS_MAP(file_inode(vma->vm_file))) {
+		unsigned long n = DIV_ROUND_UP(end - addr, PAGE_SIZE);
+		memset(vec, 0, n);
+		return n;
+	}
+#endif
 	if (!can_do_mincore(vma)) {
 		unsigned long pages = DIV_ROUND_UP(end - addr, PAGE_SIZE);
 		memset(vec, 1, pages);
