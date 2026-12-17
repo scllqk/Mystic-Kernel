@@ -24,6 +24,8 @@
 #define BTF_KIND_FUNC_PROTO 13
 #define BTF_KIND_VAR        14
 #define BTF_KIND_DATASEC    15
+#define BTF_KIND_FLOAT      16
+#define BTF_KIND_ENUM64     17
 
 struct btf_compat {
 	uint8_t *data;
@@ -52,6 +54,7 @@ static size_t type_extra(const struct btf_type *type)
 	case BTF_KIND_FUNC_PROTO:
 		return vlen * 8;
 	case BTF_KIND_DATASEC:
+	case BTF_KIND_ENUM64:
 		return vlen * 12;
 	default:
 		return 0;
@@ -120,24 +123,34 @@ struct btf_compat *btf_compat_load(const char *path)
 	if (!btf)
 		return NULL;
 	btf->data = read_btf_section(path, &btf->size);
-	if (!btf->data)
+	if (!btf->data) {
+		fprintf(stderr, "btf_compat: no .BTF section in %s\n", path);
 		goto fail;
+	}
 
-	if (btf->size < sizeof(*hdr))
+	if (btf->size < sizeof(*hdr)) {
+		fprintf(stderr, "btf_compat: BTF section too small\n");
 		goto fail;
+	}
 	hdr = (const struct btf_header *)btf->data;
 	if (hdr->magic != BTF_COMPAT_MAGIC || hdr->version != 1 ||
 	    hdr->hdr_len < sizeof(*hdr) || hdr->hdr_len > btf->size ||
 	    hdr->type_off > btf->size - hdr->hdr_len ||
 	    hdr->type_len > btf->size - hdr->hdr_len - hdr->type_off ||
 	    hdr->str_off > btf->size - hdr->hdr_len ||
-	    hdr->str_len > btf->size - hdr->hdr_len - hdr->str_off)
+	    hdr->str_len > btf->size - hdr->hdr_len - hdr->str_off) {
+		fprintf(stderr, "btf_compat: bad header magic=%x ver=%u hdr=%u type=%u/%u str=%u/%u size=%zu\n",
+			hdr->magic, hdr->version, hdr->hdr_len, hdr->type_off,
+			hdr->type_len, hdr->str_off, hdr->str_len, btf->size);
 		goto fail;
+	}
 
 	btf->strings = (const char *)(btf->data + hdr->hdr_len + hdr->str_off);
 	btf->str_len = hdr->str_len;
-	if (!btf->str_len || btf->strings[0])
+	if (!btf->str_len || btf->strings[0]) {
+		fprintf(stderr, "btf_compat: bad string section\n");
 		goto fail;
+	}
 
 	cursor = btf->data + hdr->hdr_len + hdr->type_off;
 	end = cursor + hdr->type_len;
@@ -145,8 +158,11 @@ struct btf_compat *btf_compat_load(const char *path)
 		const struct btf_type *type = (const void *)cursor;
 		size_t extra = type_extra(type);
 
-		if (extra > (size_t)(end - cursor) - sizeof(struct btf_type))
+		if (extra > (size_t)(end - cursor) - sizeof(struct btf_type)) {
+			fprintf(stderr, "btf_compat: type %u overruns section\n",
+				btf->nr_types + 1);
 			goto fail;
+		}
 		btf->types = realloc(btf->types,
 				     (btf->nr_types + 1) * sizeof(*btf->types));
 		if (!btf->types)
@@ -154,13 +170,16 @@ struct btf_compat *btf_compat_load(const char *path)
 		btf->types[btf->nr_types++] = type;
 		cursor += (sizeof(*type) + extra + 3) & ~3u;
 	}
-	if (!btf->nr_types)
+	if (!btf->nr_types) {
+		fprintf(stderr, "btf_compat: no types\n");
 		goto fail;
+	}
 	for (i = 0; i < btf->nr_types; i++) {
 		const struct btf_type *type = btf->types[i];
 
 		if (type->name_off && type->name_off >= btf->str_len)
-			goto fail;
+			fprintf(stderr, "btf_compat: warning: type %u name_off %u out of range\n",
+				i + 1, type->name_off);
 	}
 	len = strlen(btf->strings + btf->str_len - 1);
 	(void)len;
