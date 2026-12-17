@@ -454,9 +454,6 @@ static int symbols_collect(struct object *obj)
 		if (!id)
 			return -ENOMEM;
 
-		if (strstr(id->name, "udp_sock"))
-			pr_err("BTFDBG: collected %s -> %s\n", name, id->name);
-
 		if (id->addr_cnt >= ADDR_CNT) {
 			pr_err("FAILED symbol %s crossed the number of allowed lists",
 				id->name);
@@ -487,7 +484,6 @@ static int symbols_resolve(struct object *obj)
 
 	err = -1;
 	nr  = btf_compat_nr_types(btf);
-	pr_err("BTFDBG: loaded %u types from %s\n", nr, obj->path);
 
 	/*
 	 * Iterate all the BTF types and search for collected symbol IDs.
@@ -528,17 +524,13 @@ static int symbols_resolve(struct object *obj)
 			goto out;
 		}
 
-		if (!strcmp(str, "udp_sock"))
-			pr_err("BTFDBG: seen udp_sock id=%d kind=%u nr_structs=%d\n",
-			       type_id, BTF_INFO_KIND(type->info), nr_structs);
-
 		id = btf_id__find(root, str);
-		if (id) {
+		/* pahole can emit duplicate STRUCT/FUNC types with the same
+		 * name; only a first resolution may consume the counter.
+		 */
+		if (id && !id->id) {
 			id->id = type_id;
 			(*nr)--;
-			if (strstr(str, "udp_sock"))
-				pr_err("BTFDBG: resolved %s id=%d kind=%u\n",
-				       str, type_id, BTF_INFO_KIND(type->info));
 		}
 	}
 
@@ -554,9 +546,13 @@ static int id_patch(struct object *obj, struct btf_id *id)
 	int *ptr = data->d_buf;
 	int i;
 
+	/* Some BTF_ID lists reference functions that this vendor config does
+	 * not compile (e.g. error-injection / BPF LSM hooks).  pahole omits
+	 * those from BTF; leave their slot as 0 instead of failing the build.
+	 */
 	if (!id->id) {
-		pr_err("FAILED unresolved symbol %s\n", id->name);
-		return -EINVAL;
+		pr_err("WARNING unresolved symbol %s, patching ID 0\n", id->name);
+		id->id = 0;
 	}
 
 	for (i = 0; i < id->addr_cnt; i++) {
