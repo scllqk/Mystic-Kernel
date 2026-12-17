@@ -524,9 +524,13 @@ static int symbols_resolve(struct object *obj)
 		str = btf_compat_name_by_offset(btf, type->name_off);
 		if (!str) {
 			pr_err("FAILED: malformed BTF, can't resolve name for ID %d\n",
-				type_id);
+					type_id);
 			goto out;
 		}
+
+		if (!strcmp(str, "udp_sock"))
+			pr_err("BTFDBG: seen udp_sock id=%d kind=%u nr_structs=%d\n",
+			       type_id, BTF_INFO_KIND(type->info), nr_structs);
 
 		id = btf_id__find(root, str);
 		if (id) {
