@@ -210,6 +210,11 @@ apply_mystic_configs() {
     ./scripts/config --file "$CFG" --disable DAMON
     ./scripts/config --file "$CFG" --disable DAMON_PADDR
     ./scripts/config --file "$CFG" --disable DAMON_RECLAIM
+
+    if [ "${MYSTIC_BTF:-0}" = "1" ] && [ "${3:-}" = "OOS" ]; then
+        echo ">>> Enabling CONFIG_DEBUG_INFO_BTF (OOS only)..."
+        ./scripts/config --file "$CFG" --enable DEBUG_INFO_BTF
+    fi
 }
 
 # Function to build and package target
@@ -248,7 +253,7 @@ build_target_pkg() {
     echo ">>> Configuring $DEFCONFIG into $TARGET_OUT..."
     make "${TARGET_MK[@]}" "$DEFCONFIG"
 
-    apply_mystic_configs "$TARGET_OUT/.config" "$TARGET_LOCALVER"
+    apply_mystic_configs "$TARGET_OUT/.config" "$TARGET_LOCALVER" "$TARGET_ROM"
 
     make "${TARGET_MK[@]}" olddefconfig
     make -j"$(nproc)" "${TARGET_MK[@]}" Image modules
@@ -256,6 +261,26 @@ build_target_pkg() {
     if [ ! -f "$TARGET_OUT/arch/arm64/boot/Image" ]; then
         echo "[-] Error: $TARGET_OUT/arch/arm64/boot/Image was not generated!"
         exit 1
+    fi
+
+    if [ "${MYSTIC_BTF:-0}" = "1" ] && [ "$TARGET_ROM" = "OOS" ]; then
+        echo ">>> Verifying BTF artifacts for OOS..."
+        grep -q '^CONFIG_DEBUG_INFO_BTF=y' "$TARGET_OUT/.config" || {
+            echo "[-] CONFIG_DEBUG_INFO_BTF was not enabled in .config"
+            exit 1
+        }
+        readelf -S "$TARGET_OUT/vmlinux" | grep -q '\.BTF' || {
+            echo "[-] vmlinux has no .BTF section"
+            exit 1
+        }
+        nm "$TARGET_OUT/vmlinux" | grep -q '__start_BTF' || {
+            echo "[-] vmlinux has no __start_BTF symbol"
+            exit 1
+        }
+        [ -x "$TARGET_OUT/tools/bpf/resolve_btfids/resolve_btfids" ] || {
+            echo "[-] resolve_btfids was not built"
+            exit 1
+        }
     fi
 
     echo ">>> Packaging AnyKernel3 Zip for $TARGET_ROM..."
