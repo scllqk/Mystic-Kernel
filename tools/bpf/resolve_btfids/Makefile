@@ -29,7 +29,7 @@ SUBCMD_SRC := $(srctree)/tools/lib/subcmd/
 SUBCMDOBJ  := $(OUTPUT)/libsubcmd.a
 
 BINARY     := $(OUTPUT)/resolve_btfids
-BINARY_IN  := $(BINARY)-in.o
+OBJS       := $(OUTPUT)/main.o $(OUTPUT)/btf_compat.o
 
 all: $(BINARY)
 
@@ -37,10 +37,14 @@ $(OUTPUT):
 	$(call msg,MKDIR,,$@)
 	$(Q)mkdir -p $(OUTPUT)
 
+$(OBJS): | $(OUTPUT)
+	$(call msg,CC,,$@)
+	$(Q)$(CC) $(CFLAGS) -c -o $@ $(srctree)/tools/bpf/resolve_btfids/$(notdir $(@:.o=.c))
+
 $(SUBCMDOBJ): fixdep FORCE
 	$(Q)$(MAKE) -C $(SUBCMD_SRC) OUTPUT=$(OUTPUT)
 
-CFLAGS := -g \
+CFLAGS := -g -D__EXPORTED_HEADERS__ \
           -I$(srctree)/tools/include \
           -I$(srctree)/tools/include/uapi \
           -I$(SUBCMD_SRC)
@@ -50,12 +54,9 @@ LIBS = -lelf -lz
 export srctree OUTPUT CFLAGS Q
 include $(srctree)/tools/build/Makefile.include
 
-$(BINARY_IN): fixdep FORCE
-	$(Q)$(MAKE) $(build)=resolve_btfids
-
-$(BINARY): $(SUBCMDOBJ) $(BINARY_IN)
+$(BINARY): $(SUBCMDOBJ) $(OBJS)
 	$(call msg,LINK,$@)
-	$(Q)$(CC) $(BINARY_IN) $(LDFLAGS) -o $@ $(SUBCMDOBJ) $(LIBS)
+	$(Q)$(CC) $(OBJS) $(LDFLAGS) -o $@ $(SUBCMDOBJ) $(LIBS)
 
 libsubcmd-clean:
 	$(Q)$(MAKE) -C $(SUBCMD_SRC) OUTPUT=$(OUTPUT) clean

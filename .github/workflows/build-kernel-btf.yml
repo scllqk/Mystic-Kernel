@@ -42,6 +42,12 @@ jobs:
           sudo ln -sf /usr/lib/x86_64-linux-gnu/libtinfo.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.5 2>/dev/null || true
           pahole --version
 
+      - name: Preflight build resolve_btfids
+        run: |
+          mkdir -p preflight_out
+          make -C tools/bpf/resolve_btfids srctree="$PWD" OUTPUT="$PWD/preflight_out/" O="$PWD/preflight_out"
+          test -x preflight_out/resolve_btfids
+
       - name: Cache Toolchains
         id: cache-toolchains
         uses: actions/cache@v4

@@ -62,8 +62,6 @@
 #include <linux/rbtree.h>
 #include "btf_compat.h"
 #include <linux/err.h>
-#include <btf.h>
-#include <libbpf.h>
 #include <parse-options.h>
 
 #define BTF_IDS_SECTION	".BTF_ids"
