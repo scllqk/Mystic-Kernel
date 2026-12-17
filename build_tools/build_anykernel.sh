@@ -214,6 +214,11 @@ apply_mystic_configs() {
     if [ "${MYSTIC_BTF:-0}" = "1" ] && [ "${3:-}" = "OOS" ]; then
         echo ">>> Enabling CONFIG_DEBUG_INFO_BTF (OOS only)..."
         ./scripts/config --file "$CFG" --enable DEBUG_INFO_BTF
+        # BTF grows Image by ~8 MB; Qualcomm ABL rejects kernels larger than
+        # its fixed load window. Ship the vendor WLAN driver as a module
+        # (auto-loaded by the mystic_wlan AnyKernel module) to stay under it.
+        echo ">>> Turning CONFIG_QCA_CLD_WLAN into a module (BTF size budget)..."
+        ./scripts/config --file "$CFG" --module QCA_CLD_WLAN
     fi
 }
 
