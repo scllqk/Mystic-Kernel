@@ -20,6 +20,12 @@
 #include "btf_compat.h"
 
 #define BTF_COMPAT_MAGIC 0xeb9f
+/* The in-tree UAPI BTF_INFO_KIND masks with 0x0f, which truncates the
+ * newer 5-bit kind numbers (DECL_TAG 17, TYPE_TAG 18, ENUM64 19) emitted
+ * by pahole >= 1.23.  Kind occupies bits 24..30; bit 31 is kflag.
+ */
+#define BTF_COMPAT_INFO_KIND(info) (((info) >> 24) & 0x7f)
+#define BTF_COMPAT_INFO_VLEN(info) ((info) & 0xffff)
 #define BTF_KIND_FUNC       12
 #define BTF_KIND_FUNC_PROTO 13
 #define BTF_KIND_VAR        14
@@ -40,8 +46,8 @@ struct btf_compat {
 
 static size_t type_extra(const struct btf_type *type)
 {
-	uint32_t kind = BTF_INFO_KIND(type->info);
-	uint32_t vlen = BTF_INFO_VLEN(type->info);
+	uint32_t kind = BTF_COMPAT_INFO_KIND(type->info);
+	uint32_t vlen = BTF_COMPAT_INFO_VLEN(type->info);
 
 	switch (kind) {
 	case BTF_KIND_INT:
