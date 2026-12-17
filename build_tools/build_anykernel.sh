@@ -347,7 +347,7 @@ PY
 
     # Optional fastboot-flashable boot.img (OOS only: base is the stock OOS ramdisk/dtb)
     local BASE_BOOT="${BASE_BOOT_IMG:-$KERNEL_DIR/build_tools/stock/boot.img}"
-    if [ "$TARGET_ROM" = "oos" ] && [ -f "$BASE_BOOT" ]; then
+    if [ "${TARGET_ROM,,}" = "oos" ] && [ -f "$BASE_BOOT" ]; then
         local BOOT_IMG="$RELEASE_OUT/scllqk-kebab_${TARGET_ROM}_v${MYSTIC_VERSION}_boot.img"
         echo ">>> Repacking fastboot boot image from $BASE_BOOT..."
         python3 "$KERNEL_DIR/build_tools/repack-boot.py" "$BASE_BOOT" "$TARGET_OUT/arch/arm64/boot/Image" "$BOOT_IMG"
