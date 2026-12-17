@@ -29,7 +29,9 @@ SUBCMD_SRC := $(srctree)/tools/lib/subcmd/
 SUBCMDOBJ  := $(OUTPUT)/libsubcmd.a
 
 BINARY     := $(OUTPUT)/resolve_btfids
-OBJS       := $(OUTPUT)/main.o $(OUTPUT)/btf_compat.o
+OBJS       := $(OUTPUT)/main.o $(OUTPUT)/btf_compat.o \
+              $(OUTPUT)/rbtree.o $(OUTPUT)/string.o $(OUTPUT)/str_error_r.o
+LIB_OBJS   := $(filter-out $(OUTPUT)/main.o $(OUTPUT)/btf_compat.o,$(OBJS))
 
 all: $(BINARY)
 
@@ -37,7 +39,11 @@ $(OUTPUT):
 	$(call msg,MKDIR,,$@)
 	$(Q)mkdir -p $(OUTPUT)
 
-$(OBJS): | $(OUTPUT)
+$(LIB_OBJS): | $(OUTPUT)
+	$(call msg,CC,,$@)
+	$(Q)$(CC) $(CFLAGS) -c -o $@ $(srctree)/tools/lib/$(notdir $(@:.o=.c))
+
+$(filter-out $(LIB_OBJS),$(OBJS)): | $(OUTPUT)
 	$(call msg,CC,,$@)
 	$(Q)$(CC) $(CFLAGS) -c -o $@ $(srctree)/tools/bpf/resolve_btfids/$(notdir $(@:.o=.c))
 
@@ -47,6 +53,7 @@ $(SUBCMDOBJ): fixdep FORCE
 CFLAGS := -g -D__EXPORTED_HEADERS__ \
           -I$(srctree)/tools/include \
           -I$(srctree)/tools/include/uapi \
+          -I$(srctree)/tools/lib \
           -I$(SUBCMD_SRC)
 
 LIBS = -lelf -lz
