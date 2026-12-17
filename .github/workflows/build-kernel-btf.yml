@@ -104,7 +104,7 @@ jobs:
           GCC32_DIR: ${{ github.workspace }}/gcc-32
           MYSTIC_BTF: 1
         run: |
-          bash build_tools/build_anykernel.sh OOS
+          bash build_tools/build_anykernel.sh oos
 
       - name: Verify BTF Artifacts
         run: |
@@ -134,7 +134,7 @@ jobs:
         with:
           name: vmlinux-btf-debug
           path: |
-            out_oos/vmlinux
+            out_oos/vmlinux.btf-debug
             out_oos/.config
             out_oos/.btf.vmlinux.bin.o
           if-no-files-found: ignore

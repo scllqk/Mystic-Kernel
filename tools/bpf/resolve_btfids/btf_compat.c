@@ -25,7 +25,9 @@
 #define BTF_KIND_VAR        14
 #define BTF_KIND_DATASEC    15
 #define BTF_KIND_FLOAT      16
-#define BTF_KIND_ENUM64     17
+#define BTF_KIND_DECL_TAG   17
+#define BTF_KIND_TYPE_TAG   18
+#define BTF_KIND_ENUM64     19
 
 struct btf_compat {
 	uint8_t *data;
@@ -54,9 +56,18 @@ static size_t type_extra(const struct btf_type *type)
 	case BTF_KIND_FUNC_PROTO:
 		return vlen * 8;
 	case BTF_KIND_DATASEC:
+		return vlen * 12;
+	case BTF_KIND_DECL_TAG:
+		/* struct btf_decl_tag: __s32 component_idx */
+		return 4;
+	case BTF_KIND_TYPE_TAG:
+		return 0;
 	case BTF_KIND_ENUM64:
 		return vlen * 12;
 	default:
+		if (kind > BTF_KIND_DATASEC)
+			fprintf(stderr, "btf_compat: unsupported kind %u (vlen %u)\n",
+				kind, vlen);
 		return 0;
 	}
 }
