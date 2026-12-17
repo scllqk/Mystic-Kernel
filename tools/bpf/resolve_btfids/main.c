@@ -454,6 +454,9 @@ static int symbols_collect(struct object *obj)
 		if (!id)
 			return -ENOMEM;
 
+		if (strstr(id->name, "udp_sock"))
+			pr_err("BTFDBG: collected %s -> %s\n", name, id->name);
+
 		if (id->addr_cnt >= ADDR_CNT) {
 			pr_err("FAILED symbol %s crossed the number of allowed lists",
 				id->name);
@@ -484,6 +487,7 @@ static int symbols_resolve(struct object *obj)
 
 	err = -1;
 	nr  = btf_compat_nr_types(btf);
+	pr_err("BTFDBG: loaded %u types from %s\n", nr, obj->path);
 
 	/*
 	 * Iterate all the BTF types and search for collected symbol IDs.
@@ -528,6 +532,9 @@ static int symbols_resolve(struct object *obj)
 		if (id) {
 			id->id = type_id;
 			(*nr)--;
+			if (strstr(str, "udp_sock"))
+				pr_err("BTFDBG: resolved %s id=%d kind=%u\n",
+				       str, type_id, BTF_INFO_KIND(type->info));
 		}
 	}
 
