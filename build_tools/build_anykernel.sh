@@ -210,16 +210,6 @@ apply_mystic_configs() {
     ./scripts/config --file "$CFG" --disable DAMON
     ./scripts/config --file "$CFG" --disable DAMON_PADDR
     ./scripts/config --file "$CFG" --disable DAMON_RECLAIM
-
-    if [ "${MYSTIC_BTF:-0}" = "1" ] && [ "${3:-}" = "OOS" ]; then
-        echo ">>> Enabling CONFIG_DEBUG_INFO_BTF (OOS only)..."
-        ./scripts/config --file "$CFG" --enable DEBUG_INFO_BTF
-        # BTF grows Image by ~8 MB; Qualcomm ABL rejects kernels larger than
-        # its fixed load window. Ship the vendor WLAN driver as a module
-        # (auto-loaded by the mystic_wlan AnyKernel module) to stay under it.
-        echo ">>> Turning CONFIG_QCA_CLD_WLAN into a module (BTF size budget)..."
-        ./scripts/config --file "$CFG" --module QCA_CLD_WLAN
-    fi
 }
 
 # Function to build and package target
@@ -258,7 +248,7 @@ build_target_pkg() {
     echo ">>> Configuring $DEFCONFIG into $TARGET_OUT..."
     make "${TARGET_MK[@]}" "$DEFCONFIG"
 
-    apply_mystic_configs "$TARGET_OUT/.config" "$TARGET_LOCALVER" "$TARGET_ROM"
+    apply_mystic_configs "$TARGET_OUT/.config" "$TARGET_LOCALVER"
 
     make "${TARGET_MK[@]}" olddefconfig
     make -j"$(nproc)" "${TARGET_MK[@]}" Image modules
@@ -266,26 +256,6 @@ build_target_pkg() {
     if [ ! -f "$TARGET_OUT/arch/arm64/boot/Image" ]; then
         echo "[-] Error: $TARGET_OUT/arch/arm64/boot/Image was not generated!"
         exit 1
-    fi
-
-    if [ "${MYSTIC_BTF:-0}" = "1" ] && [ "$TARGET_ROM" = "OOS" ]; then
-        echo ">>> Verifying BTF artifacts for OOS..."
-        grep -q '^CONFIG_DEBUG_INFO_BTF=y' "$TARGET_OUT/.config" || {
-            echo "[-] CONFIG_DEBUG_INFO_BTF was not enabled in .config"
-            exit 1
-        }
-        readelf -S "$TARGET_OUT/vmlinux" | grep -q '\.BTF' || {
-            echo "[-] vmlinux has no .BTF section"
-            exit 1
-        }
-        nm "$TARGET_OUT/vmlinux" | grep -q '__start_BTF' || {
-            echo "[-] vmlinux has no __start_BTF symbol"
-            exit 1
-        }
-        [ -x "$TARGET_OUT/tools/bpf/resolve_btfids/resolve_btfids" ] || {
-            echo "[-] resolve_btfids was not built"
-            exit 1
-        }
     fi
 
     echo ">>> Packaging AnyKernel3 Zip for $TARGET_ROM..."
@@ -352,7 +322,7 @@ PY
 
     # Optional fastboot-flashable boot.img (OOS only: base is the stock OOS ramdisk/dtb)
     local BASE_BOOT="${BASE_BOOT_IMG:-$KERNEL_DIR/build_tools/stock/boot.img}"
-    if [ "${TARGET_ROM,,}" = "oos" ] && [ -f "$BASE_BOOT" ]; then
+    if [ "$TARGET_ROM" = "oos" ] && [ -f "$BASE_BOOT" ]; then
         local BOOT_IMG="$RELEASE_OUT/scllqk-kebab_${TARGET_ROM}_v${MYSTIC_VERSION}_boot.img"
         echo ">>> Repacking fastboot boot image from $BASE_BOOT..."
         python3 "$KERNEL_DIR/build_tools/repack-boot.py" "$BASE_BOOT" "$TARGET_OUT/arch/arm64/boot/Image" "$BOOT_IMG"

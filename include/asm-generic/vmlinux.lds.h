@@ -479,7 +479,7 @@
 		__stop___modver = .;					\
 	}								\
 									\
-	BTF_IDS								\
+	BTF								\
 									\
 	. = ALIGN((align));						\
 	__end_rodata = .;
@@ -591,13 +591,18 @@
  * .BTF
  */
 #ifdef CONFIG_DEBUG_INFO_BTF
-#define BTF_IDS								\
+#define BTF								\
+	.BTF : AT(ADDR(.BTF) - LOAD_OFFSET) {				\
+		__start_BTF = .;					\
+		*(.BTF)							\
+		__stop_BTF = .;						\
+	}								\
 	. = ALIGN(4);							\
 	.BTF_ids : AT(ADDR(.BTF_ids) - LOAD_OFFSET) {			\
 		*(.BTF_ids)						\
 	}
 #else
-#define BTF_IDS
+#define BTF
 #endif
 
 /*

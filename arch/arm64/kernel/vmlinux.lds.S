@@ -231,15 +231,6 @@ SECTIONS
 	__pecoff_data_rawsize = ABSOLUTE(. - __initdata_begin);
 	_edata = .;
 
-#ifdef CONFIG_DEBUG_INFO_BTF
-	. = ALIGN(PAGE_SIZE);
-	.BTF : AT(ADDR(.BTF) - LOAD_OFFSET) {
-		__start_BTF = .;
-		*(.BTF)
-		__stop_BTF = .;
-	}
-#endif
-
 	BSS_SECTION(0, 0, 0)
 
 	. = ALIGN(PAGE_SIZE);

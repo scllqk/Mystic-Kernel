@@ -433,8 +433,6 @@ vmlinux_link vmlinux "${kallsymso}" "${btf_vmlinux_bin_o}"
 # fill in BTF IDs
 if [ -n "${CONFIG_DEBUG_INFO_BTF}" ]; then
 info BTFIDS vmlinux
-# Keep a copy for post-mortem: cleanup() deletes vmlinux on failure.
-cp vmlinux "${objtree}/vmlinux.btf-debug"
 ${RESOLVE_BTFIDS} vmlinux
 fi
 
