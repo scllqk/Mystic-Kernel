@@ -6,6 +6,7 @@ KERNEL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$KERNEL_DIR"
 
 MODE="${1:-all}"
+MODE="${MODE,,}"
 
 gen_sha256() {
     local f="$1"
@@ -217,6 +218,7 @@ build_target_pkg() {
     local TARGET_ROM="$1"
     local TARGET_DESC="$2"
     local INCLUDE_WLAN="$3"
+    local TARGET_ROM_LC="${TARGET_ROM,,}"
 
     local TARGET_LOCALVER="-perf-kebab-scllqk"
     echo ""
@@ -228,7 +230,7 @@ build_target_pkg() {
     # Clean up any stale generated headers in source tree to prevent VPATH shadowing
     rm -rf "$KERNEL_DIR/arch/arm64/include/generated" "$KERNEL_DIR/include/generated"
 
-    local TARGET_OUT="$KERNEL_DIR/out_${TARGET_ROM,,}"
+    local TARGET_OUT="$KERNEL_DIR/out_${TARGET_ROM_LC}"
     rm -rf "$TARGET_OUT"
     mkdir -p "$TARGET_OUT"
 
@@ -322,7 +324,11 @@ PY
 
     # Optional fastboot-flashable boot.img (OOS only: base is the stock OOS ramdisk/dtb)
     local BASE_BOOT="${BASE_BOOT_IMG:-$KERNEL_DIR/build_tools/stock/boot.img}"
-    if [ "${TARGET_ROM,,}" = "oos" ] && [ -f "$BASE_BOOT" ]; then
+    if [ "$TARGET_ROM_LC" = "oos" ]; then
+        if [ ! -f "$BASE_BOOT" ]; then
+            echo "[-] Error: OOS target requires a base boot image (expected $BASE_BOOT)" >&2
+            exit 1
+        fi
         local BOOT_IMG="$RELEASE_OUT/scllqk-kebab_${TARGET_ROM}_v${MYSTIC_VERSION}_boot.img"
         echo ">>> Repacking fastboot boot image from $BASE_BOOT..."
         python3 "$KERNEL_DIR/build_tools/repack-boot.py" "$BASE_BOOT" "$TARGET_OUT/arch/arm64/boot/Image" "$BOOT_IMG"
