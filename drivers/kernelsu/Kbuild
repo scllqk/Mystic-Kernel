@@ -2,6 +2,7 @@ kernelsu-objs := core/init.o
 kernelsu-objs += policy/allowlist.o
 kernelsu-objs += policy/app_profile.o
 kernelsu-objs += policy/feature.o
+kernelsu-objs += policy/uid_policy.o
 kernelsu-objs += feature/sucompat.o
 kernelsu-objs += feature/kernel_umount.o
 kernelsu-objs += feature/sulog.o
@@ -12,7 +13,9 @@ kernelsu-objs += feature/module_blacklist.o
 kernelsu-objs += hook/setuid_hook.o
 
 ifndef CONFIG_KSU_DISABLE_MANAGER
+ifeq ($(CONFIG_KSU_MULTI_MANAGER_SUPPORT),y)
 kernelsu-objs += feature/dynamic_manager.o
+endif
 kernelsu-objs += manager/apk_sign.o
 kernelsu-objs += manager/throne_tracker.o
 kernelsu-objs += manager/manager.o
@@ -73,18 +76,18 @@ $(shell cd $(KSU_SRC); [ -f ../.git/shallow ] && $(GIT_BIN) fetch --unshallow)
 KSU_LOCAL_VERSION := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-list --count HEAD)
 KSU_VERSION := $(shell expr 30000 + $(KSU_LOCAL_VERSION) + 700)
 
-KSU_TAG_NAME    := $(shell cd $(KSU_SRC); $(GIT_BIN) describe --abbrev=0 --tags 2>/dev/null || echo "v4.2.0-rc3")
-KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "7752a11d")
+KSU_TAG_NAME    := $(shell cd $(KSU_SRC); $(GIT_BIN) describe --abbrev=0 --tags 2>/dev/null || echo "v1.0.0")
+KSU_COMMIT_SHA  := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-parse --short=8 HEAD 2>/dev/null || echo "5a0e8dd6")
 ifneq ($(shell cd $(KSU_SRC); $(GIT_BIN) diff-index --quiet HEAD; echo $$?),0)
 KSU_COMMIT_SHA  := $(KSU_COMMIT_SHA)-dirty
 endif
 KSU_BRANCH_NAME := $(shell cd $(KSU_SRC); $(GIT_BIN) branch --show-current 2>/dev/null || echo "main")
 else
-# Vendored copy (no .git): pin to BakaSU main 7752a11d, commit count 4599
-KSU_LOCAL_VERSION := 4599
-KSU_VERSION := 35299
-KSU_TAG_NAME := v4.2.0-rc3
-KSU_COMMIT_SHA := 7752a11d
+# Vendored copy (no .git): pin to BakaSU v1.0.0 5a0e8dd6, commit count 4641
+KSU_LOCAL_VERSION := 4641
+KSU_VERSION := 35341
+KSU_TAG_NAME := v1.0.0
+KSU_COMMIT_SHA := 5a0e8dd6
 KSU_BRANCH_NAME := main
 endif
 

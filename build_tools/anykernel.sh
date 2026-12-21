@@ -108,7 +108,7 @@ ui_print "==================================================";
 ui_print "  Release   : scllqk-kebab $TARGET_VERSION (Build $TARGET_BUILD)";
 ui_print "  Variant   : $TARGET_VARIANT";
 ui_print "  Developer : scllqk";
-ui_print "  Features  : BakaSU 35299 + SUSFS v2.4.0 + NoMount v2.2.0";
+ui_print "  Features  : BakaSU 35341 + SUSFS v2.4.0 + NoMount v2.2.0";
 ui_print "==================================================";
 ui_print " ";
 

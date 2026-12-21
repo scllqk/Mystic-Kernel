@@ -6,7 +6,7 @@
 | --- | --- |
 | `uname -r` | `4.19.325-perf-kebab-scllqk+` |
 | 设备 | OnePlus 8T (`kebab` / KB2001) |
-| Root | BakaSU main `7752a11d`，内核版本码 **35299**（uapi 6） |
+| Root | BakaSU v1.0.0 `5a0e8dd6`，内核版本码 **35341**（uapi 7） |
 | 隐藏 | SUSFS **v2.4.0**（4.19 适配：readdir / statfs / exec / avc） |
 | 基础 | Linux 4.19.325（CAF sm8250 / Kona，GPL-2.0） |
 
@@ -15,13 +15,13 @@
 - **驱动结构**：保留 `CONFIG_MODVERSIONS=y`，音频、相机、传感器、modem 内置；WLAN (`qcacld-3.0`) 独立模块，避免早期 cnss 固件超时。
 - **相机 PM8008**：修正 16 位寄存器地址导致的 `-EOVERFLOW`，8 个摄像头与三路闪光灯正常。
 - **调度/存储**：schedutil 升频 500us、降频 2–4ms；UFS `nr_requests=128`、`read_ahead_kb=512`，关闭 `add_random` 与 `iostats`。
-- **Root/隐藏**：BakaSU 35299 + SUSFS v2.4.0，支持隐藏路径、挂载与属性伪装。
+- **Root/隐藏**：BakaSU 35341 + SUSFS v2.4.0，支持隐藏路径、挂载与属性伪装。
 
 ## 分支
 
 | 分支 | 内容 |
 | --- | --- |
-| `main` | 当前主线：BakaSU 35299 + SUSFS 2.4.0 |
+| `main` | 当前主线：BakaSU 35341 + SUSFS 2.4.0 |
 | `feat/bakasu-35299-susfs-240` | 上述改动的开发分支 |
 | `fix/bpf-pseudo-call-jit` | BPF 子程序调用固定 4 条指令，修 JIT 两趟长度不一致导致的硬挂死 |
 | `fix/uid-perf-kthread` | `uid_sys_stats` 改用 `kthread_run`，消除开机 hung_task 误报 |
