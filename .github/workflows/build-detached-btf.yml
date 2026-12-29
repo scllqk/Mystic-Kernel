@@ -1,16 +1,12 @@
-name: Build Detached BTF (4.19 / OnePlus 8T)
+name: Build Detached BTF (scllqk-kebab / 4.19)
 
 on:
   workflow_dispatch:
     inputs:
-      kernel_repo:
-        description: "Kernel source repository (must match device kernel)"
-        required: true
-        default: "myzanori/Mystic-Kernel"
       kernel_ref:
-        description: "Tag/branch/commit (must match device uname -r)"
+        description: "Ref of scllqk/Mystic-Kernel (must match device uname -r)"
         required: true
-        default: "mystic-v1.0.65.7"
+        default: "main"
       target_rom:
         description: "build_anykernel.sh target"
         required: true
@@ -20,7 +16,7 @@ on:
       expected_release:
         description: "Expected kernelrelease (without trailing '+')"
         required: true
-        default: "4.19.325-perf-Mystic-Kona-myzanori-OOS-v1.0.65.7"
+        default: "4.19.325-perf-kebab-scllqk"
 
 permissions:
   contents: read
@@ -29,15 +25,10 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout workflow repo
-        uses: actions/checkout@v4
-
-      - name: Checkout target kernel source
+      - name: Checkout scllqk/Mystic-Kernel
         uses: actions/checkout@v4
         with:
-          repository: ${{ inputs.kernel_repo }}
           ref: ${{ inputs.kernel_ref }}
-          path: kernel
           fetch-depth: 0
 
       - name: Install build dependencies (pahole 1.23, no ENUM64)
@@ -65,10 +56,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ runner.os }}-btf-${{ inputs.kernel_repo }}-${{ inputs.kernel_ref }}-${{ inputs.target_rom }}
+          key: ccache-${{ runner.os }}-btf-scllqk-${{ inputs.kernel_ref }}-${{ inputs.target_rom }}
           restore-keys: |
-            ccache-${{ runner.os }}-btf-${{ inputs.kernel_repo }}-${{ inputs.kernel_ref }}-
-            ccache-${{ runner.os }}-btf-
+            ccache-${{ runner.os }}-btf-scllqk-${{ inputs.kernel_ref }}-
+            ccache-${{ runner.os }}-btf-scllqk-
 
       - name: Setup ZyC Clang 10 Toolchain
         if: steps.cache-toolchains.outputs.cache-hit != 'true'
@@ -92,18 +83,16 @@ jobs:
           pahole --version
 
       - name: Build matching kernel (vmlinux with DWARF)
-        working-directory: kernel
         env:
           CLANG_DIR: ${{ github.workspace }}/clang-10
           GCC64_DIR: ${{ github.workspace }}/gcc-64
           GCC32_DIR: ${{ github.workspace }}/gcc-32
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE/kernel" || true
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
           bash build_tools/build_anykernel.sh ${{ inputs.target_rom }}
 
       - name: Gate - kernelrelease / config / DWARF
         id: gate
-        working-directory: kernel
         env:
           CLANG_DIR: ${{ github.workspace }}/clang-10
           GCC64_DIR: ${{ github.workspace }}/gcc-64
@@ -130,8 +119,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p btf_out
-          VMLINUX="$GITHUB_WORKSPACE/kernel/$OUT/vmlinux"
-          BTF="$GITHUB_WORKSPACE/btf_out/kebab-419-detached.btf"
+          VMLINUX="$GITHUB_WORKSPACE/$OUT/vmlinux"
+          BTF="$GITHUB_WORKSPACE/btf_out/kebab-419-scllqk-detached.btf"
           pv="$(pahole --version | sed -E 's/v([0-9]+)\.([0-9]+)/\1\2/')"
           extra=""
           if [ "$pv" -ge 124 ]; then
@@ -155,7 +144,7 @@ jobs:
         run: |
           set -euo pipefail
           BPFTool=/tmp/bpftool/bpftool
-          BTF="$GITHUB_WORKSPACE/btf_out/kebab-419-detached.btf"
+          BTF="$GITHUB_WORKSPACE/btf_out/kebab-419-scllqk-detached.btf"
           sz="$(stat -c %s "$BTF")"
           echo "btf_size=$sz (BTF_MAX_SIZE=16777216)"
           [ "$sz" -le 16777216 ] || { echo "::error::BTF exceeds 4.19 BTF_MAX_SIZE (16MB)"; exit 1; }
@@ -169,16 +158,16 @@ jobs:
           fi
           "$BPFTool" btf dump file "$BTF" format c > "$GITHUB_WORKSPACE/btf_out/vmlinux.h"
           grep -q 'struct task_struct' "$GITHUB_WORKSPACE/btf_out/vmlinux.h" || { echo "::error::task_struct missing in BTF"; exit 1; }
-          ( cd "$GITHUB_WORKSPACE/btf_out" && sha256sum kebab-419-detached.btf vmlinux.h > SHA256SUMS )
-          cp "$GITHUB_WORKSPACE/kernel/${{ steps.gate.outputs.out }}/.config" "$GITHUB_WORKSPACE/btf_out/kernel.config"
+          ( cd "$GITHUB_WORKSPACE/btf_out" && sha256sum kebab-419-scllqk-detached.btf vmlinux.h > SHA256SUMS )
+          cp "$GITHUB_WORKSPACE/${{ steps.gate.outputs.out }}/.config" "$GITHUB_WORKSPACE/btf_out/kernel.config"
           echo "SHA256SUMS:"; cat "$GITHUB_WORKSPACE/btf_out/SHA256SUMS"
 
       - name: Upload detached BTF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: detached-btf-kebab-419
+          name: detached-btf-scllqk-419
           path: |
-            btf_out/kebab-419-detached.btf
+            btf_out/kebab-419-scllqk-detached.btf
             btf_out/vmlinux.h
             btf_out/SHA256SUMS
             btf_out/kernel.config
